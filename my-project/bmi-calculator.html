@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BMI & Renal Dose Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px 60px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 28px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(130,80,255,0.35), transparent 70%);
+      pointer-events: none;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -80px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(0,200,255,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.88rem;
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+
+    .toggle-group {
+      display: flex;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(135deg, #8250ff, #5a8fff);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(130,80,255,0.4);
+    }
+
+    .input-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .input-row { display: flex; gap: 12px; }
+
+    .input-wrapper { position: relative; flex: 1; }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 48px 14px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: rgba(130,80,255,0.7);
+      box-shadow: 0 0 0 3px rgba(130,80,255,0.15);
+      background: rgba(255,255,255,0.09);
+    }
+
+    .unit {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.35);
+      font-size: 0.8rem;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 16px;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #8250ff, #5a8fff);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+      box-shadow: 0 6px 25px rgba(130,80,255,0.45);
+    }
+
+    .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(130,80,255,0.55); }
+    .calc-btn:active { transform: translateY(0); opacity: 0.9; }
+
+    .result-box {
+      margin-top: 30px;
+      padding: 28px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      text-align: center;
+      display: none;
+      animation: fadeUp 0.4s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .bmi-value {
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .bmi-category {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .gauge-track {
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 18px;
+    }
+
+    .tip {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.6;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 9px 22px;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .reset-btn:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+
+    .error-msg {
+      color: #ff7eb3;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 38px 0 30px;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+    .section-divider span {
+      color: rgba(255,255,255,0.35);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── Drug section heading ── */
+    .drug-heading {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .drug-heading h2 {
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .drug-heading p {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.82rem;
+    }
+
+    /* ── Dropdown ── */
+    .select-wrapper {
+      position: relative;
+      margin-top: 22px;
+    }
+    .select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.4);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 14px 44px 14px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    select:focus {
+      border-color: rgba(130,80,255,0.7);
+      box-shadow: 0 0 0 3px rgba(130,80,255,0.15);
+      background: rgba(255,255,255,0.09);
+    }
+    select option {
+      background: #1e1b3a;
+      color: #fff;
+    }
+    select option:disabled { color: rgba(255,255,255,0.3); }
+
+    /* ── Drug info card ── */
+    .drug-info {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px;
+      overflow: hidden;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .drug-header {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(130,80,255,0.25), rgba(90,143,255,0.2));
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .drug-header h3 {
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .drug-header .drug-class {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .dose-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .dose-table th {
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.45);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .dose-table td {
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      line-height: 1.5;
+    }
+    .dose-table tr:last-child td { border-bottom: none; }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tier-normal   { background: rgba(52,211,153,0.15); color: #34d399; }
+    .tier-mild     { background: rgba(96,165,250,0.15); color: #60a5fa; }
+    .tier-moderate { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .tier-severe   { background: rgba(251,146,60,0.15); color: #fb923c; }
+    .tier-esrd     { background: rgba(248,113,113,0.15); color: #f87171; }
+
+    .dose-text { color: rgba(255,255,255,0.82); }
+    .dose-note { color: rgba(255,255,255,0.4); font-size: 0.76rem; margin-top: 2px; }
+
+    /* ── Disclaimer ── */
+    .disclaimer {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 10px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.6;
+      display: none;
+    }
+    .disclaimer strong { color: #f87171; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- ── BMI Section ── -->
+  <h1>BMI Calculator</h1>
+  <p class="subtitle">Body Mass Index · Know your health range</p>
+
+  <div class="toggle-group">
+    <button class="toggle-btn active" id="btn-metric" onclick="setUnit('metric')">Metric (kg / cm)</button>
+    <button class="toggle-btn" id="btn-imperial" onclick="setUnit('imperial')">Imperial (lb / ft)</button>
+  </div>
+
+  <div class="input-group">
+    <label>Weight</label>
+    <div class="input-wrapper">
+      <input type="number" id="weight" placeholder="70" min="1" max="600"/>
+      <span class="unit" id="weight-unit">kg</span>
+    </div>
+  </div>
+
+  <div class="input-group">
+    <label>Height</label>
+    <div class="input-row" id="metric-height">
+      <div class="input-wrapper">
+        <input type="number" id="height-cm" placeholder="175" min="1" max="300"/>
+        <span class="unit">cm</span>
+      </div>
+    </div>
+    <div class="input-row" id="imperial-height" style="display:none;">
+      <div class="input-wrapper">
+        <input type="number" id="height-ft" placeholder="5" min="1" max="9"/>
+        <span class="unit">ft</span>
+      </div>
+      <div class="input-wrapper">
+        <input type="number" id="height-in" placeholder="11" min="0" max="11"/>
+        <span class="unit">in</span>
+      </div>
+    </div>
+    <p class="error-msg" id="error-msg">Please enter valid height and weight values.</p>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Calculate BMI</button>
+
+  <div class="result-box" id="result-box">
+    <div class="bmi-value" id="bmi-value">--</div>
+    <div class="bmi-category" id="bmi-category"></div>
+    <div class="gauge-track">
+      <div class="gauge-fill" id="gauge-fill"></div>
+    </div>
+    <div class="gauge-labels">
+      <span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span>
+    </div>
+    <p class="tip" id="bmi-tip"></p>
+    <button class="reset-btn" onclick="reset()">Reset</button>
+  </div>
+
+  <!-- ── Divider ── -->
+  <div class="section-divider"><span>Renal Dose Adjustment</span></div>
+
+  <!-- ── Drug Section ── -->
+  <div class="drug-heading">
+    <h2>Renal Dosing Guide</h2>
+    <p>Select a drug to view CrCl-based dose adjustments</p>
+  </div>
+
+  <div class="select-wrapper">
+    <select id="drug-select" onchange="showDrug()">
+      <option value="" disabled selected>— Select a drug —</option>
+      <optgroup label="Antibiotics">
+        <option value="amoxicillin">Amoxicillin</option>
+        <option value="ciprofloxacin">Ciprofloxacin</option>
+        <option value="trimethoprim_smx">Trimethoprim / Sulfamethoxazole</option>
+        <option value="vancomycin">Vancomycin</option>
+        <option value="acyclovir">Acyclovir</option>
+        <option value="fluconazole">Fluconazole</option>
+        <option value="nitrofurantoin">Nitrofurantoin</option>
+      </optgroup>
+      <optgroup label="Cardiovascular">
+        <option value="digoxin">Digoxin</option>
+        <option value="atenolol">Atenolol</option>
+        <option value="lisinopril">Lisinopril (ACE inhibitor)</option>
+        <option value="spironolactone">Spironolactone</option>
+        <option value="enoxaparin">Enoxaparin (LMWH)</option>
+      </optgroup>
+      <optgroup label="Diabetes & Metabolism">
+        <option value="metformin">Metformin</option>
+        <option value="allopurinol">Allopurinol</option>
+      </optgroup>
+      <optgroup label="CNS & Pain">
+        <option value="gabapentin">Gabapentin</option>
+        <option value="pregabalin">Pregabalin</option>
+        <option value="lithium">Lithium</option>
+        <option value="morphine">Morphine</option>
+        <option value="codeine">Codeine</option>
+      </optgroup>
+      <optgroup label="Oncology">
+        <option value="methotrexate">Methotrexate</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="drug-info" id="drug-info">
+    <div class="drug-header">
+      <h3 id="info-name"></h3>
+      <div class="drug-class" id="info-class"></div>
+    </div>
+    <table class="dose-table">
+      <thead>
+        <tr>
+          <th>Renal Function</th>
+          <th>CrCl (mL/min)</th>
+          <th>Dose Adjustment</th>
+        </tr>
+      </thead>
+      <tbody id="dose-rows"></tbody>
+    </table>
+  </div>
+
+  <div class="disclaimer" id="disclaimer">
+    <strong>Clinical Disclaimer:</strong> This tool is for educational reference only. Always verify doses with current clinical guidelines, pharmacist consultation, and individualized patient assessment. CrCl estimates (e.g., Cockcroft-Gault) should be used; eGFR may differ.
+  </div>
+
+</div>
+
+<script>
+  let unit = 'metric';
+
+  /* ── BMI Logic ── */
+  function setUnit(u) {
+    unit = u;
+    document.getElementById('btn-metric').classList.toggle('active', u === 'metric');
+    document.getElementById('btn-imperial').classList.toggle('active', u === 'imperial');
+    document.getElementById('metric-height').style.display = u === 'metric' ? 'flex' : 'none';
+    document.getElementById('imperial-height').style.display = u === 'imperial' ? 'flex' : 'none';
+    document.getElementById('weight-unit').textContent = u === 'metric' ? 'kg' : 'lb';
+    document.getElementById('result-box').style.display = 'none';
+    document.getElementById('error-msg').style.display = 'none';
+  }
+
+  function calculate() {
+    const err = document.getElementById('error-msg');
+    err.style.display = 'none';
+    let bmi, weight;
+
+    if (unit === 'metric') {
+      weight = parseFloat(document.getElementById('weight').value);
+      const cm = parseFloat(document.getElementById('height-cm').value);
+      if (!weight || !cm || weight <= 0 || cm <= 0) { err.style.display = 'block'; return; }
+      const h = cm / 100;
+      bmi = weight / (h * h);
+    } else {
+      weight = parseFloat(document.getElementById('weight').value);
+      const ft = parseFloat(document.getElementById('height-ft').value) || 0;
+      const ins = parseFloat(document.getElementById('height-in').value) || 0;
+      const totalIn = ft * 12 + ins;
+      if (!weight || totalIn <= 0 || weight <= 0) { err.style.display = 'block'; return; }
+      bmi = (weight / (totalIn * totalIn)) * 703;
+    }
+
+    bmi = Math.round(bmi * 10) / 10;
+    let category, color, tip, gaugePercent;
+
+    if (bmi < 18.5) {
+      category = 'Underweight'; color = '#60a5fa';
+      tip = 'Your BMI suggests you may be underweight. Consider consulting a nutritionist to build a balanced diet plan.';
+      gaugePercent = Math.max(5, (bmi / 18.5) * 20);
+    } else if (bmi < 25) {
+      category = 'Normal Weight'; color = '#34d399';
+      tip = 'Great job! Your BMI is in the healthy range. Keep maintaining a balanced diet and regular exercise.';
+      gaugePercent = 20 + ((bmi - 18.5) / 6.5) * 30;
+    } else if (bmi < 30) {
+      category = 'Overweight'; color = '#fbbf24';
+      tip = 'Your BMI is slightly above the healthy range. Small lifestyle changes like regular walks and mindful eating can help.';
+      gaugePercent = 50 + ((bmi - 25) / 5) * 25;
+    } else {
+      category = 'Obese'; color = '#f87171';
+      tip = 'Your BMI is in the obese range. It\'s recommended to speak with a healthcare provider for a personalized plan.';
+      gaugePercent = Math.min(98, 75 + ((bmi - 30) / 10) * 23);
+    }
+
+    document.getElementById('bmi-value').textContent = bmi;
+    document.getElementById('bmi-category').textContent = category;
+    document.getElementById('bmi-category').style.color = color;
+    document.getElementById('bmi-tip').textContent = tip;
+
+    const fill = document.getElementById('gauge-fill');
+    fill.style.background = `linear-gradient(90deg, #60a5fa, ${color})`;
+    fill.style.width = '0%';
+    setTimeout(() => fill.style.width = gaugePercent + '%', 50);
+    document.getElementById('result-box').style.display = 'block';
+  }
+
+  function reset() {
+    ['weight','height-cm','height-ft','height-in'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('result-box').style.display = 'none';
+    document.getElementById('error-msg').style.display = 'none';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+
+  /* ── Drug Data ── */
+  const drugs = {
+    amoxicillin: {
+      name: 'Amoxicillin',
+      drugClass: 'Aminopenicillin Antibiotic',
+      tiers: [
+        { label: 'Normal',   range: '> 90',   tier: 'tier-normal',   dose: '250–500 mg every 8 hours',       note: 'Standard dosing' },
+        { label: 'Mild',     range: '60–90',   tier: 'tier-mild',     dose: '250–500 mg every 8 hours',       note: 'No adjustment needed' },
+        { label: 'Moderate', range: '30–59',   tier: 'tier-moderate', dose: '250–500 mg every 12 hours',      note: 'Extend dosing interval' },
+        { label: 'Severe',   range: '10–29',   tier: 'tier-severe',   dose: '250–500 mg every 24 hours',      note: 'Further interval extension' },
+        { label: 'ESRD',     range: '< 10',    tier: 'tier-esrd',     dose: '250–500 mg every 24–48 hours',   note: 'Supplemental dose after dialysis' },
+      ]
+    },
+    ciprofloxacin: {
+      name: 'Ciprofloxacin',
+      drugClass: 'Fluoroquinolone Antibiotic',
+      tiers: [
+        { label: 'Normal',   range: '> 50',    tier: 'tier-normal',   dose: '250–750 mg every 12 hours',      note: 'Standard dosing' },
+        { label: 'Mild',     range: '30–50',   tier: 'tier-mild',     dose: '250–500 mg every 12 hours',      note: 'Reduce dose slightly' },
+        { label: 'Moderate', range: '15–29',   tier: 'tier-moderate', dose: '250–500 mg every 18 hours',      note: 'Extend interval' },
+        { label: 'Severe',   range: '< 15',    tier: 'tier-severe',   dose: '250–500 mg every 24 hours',      note: 'Monitor for CNS toxicity' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: '250–500 mg every 24 hours',      note: 'Give after dialysis session' },
+      ]
+    },
+    trimethoprim_smx: {
+      name: 'Trimethoprim / Sulfamethoxazole',
+      drugClass: 'Sulfonamide Combination Antibiotic',
+      tiers: [
+        { label: 'Normal',   range: '> 30',    tier: 'tier-normal',   dose: '1 DS tablet every 12 hours',     note: 'Standard dosing' },
+        { label: 'Moderate', range: '15–30',   tier: 'tier-moderate', dose: '1 DS tablet every 24 hours',     note: 'Use with caution; monitor K⁺' },
+        { label: 'Severe',   range: '< 15',    tier: 'tier-severe',   dose: 'Avoid',                          note: 'Risk of crystalluria, hyperkalemia' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'Avoid or use with extreme caution', note: 'Partial removal by HD' },
+      ]
+    },
+    vancomycin: {
+      name: 'Vancomycin',
+      drugClass: 'Glycopeptide Antibiotic',
+      tiers: [
+        { label: 'Normal',   range: '> 90',    tier: 'tier-normal',   dose: '15–20 mg/kg every 8–12 hours',   note: 'AUC-guided monitoring preferred' },
+        { label: 'Mild',     range: '60–90',   tier: 'tier-mild',     dose: '15–20 mg/kg every 12 hours',     note: 'Monitor trough / AUC' },
+        { label: 'Moderate', range: '30–59',   tier: 'tier-moderate', dose: '15–20 mg/kg every 24 hours',     note: 'Extend interval; renal monitoring' },
+        { label: 'Severe',   range: '< 30',    tier: 'tier-severe',   dose: '15–20 mg/kg; redose by levels',  note: 'Level-guided redosing' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'Load 25 mg/kg; redose by levels',note: 'HD removes ~50%; check post-HD levels' },
+      ]
+    },
+    acyclovir: {
+      name: 'Acyclovir',
+      drugClass: 'Antiviral (Nucleoside Analogue)',
+      tiers: [
+        { label: 'Normal',   range: '> 50',    tier: 'tier-normal',   dose: '200–800 mg every 4–8 hours (PO); 5–10 mg/kg q8h (IV)', note: 'Indication-dependent' },
+        { label: 'Mild',     range: '25–50',   tier: 'tier-mild',     dose: 'Standard dose every 12 hours',   note: 'Adjust interval' },
+        { label: 'Moderate', range: '10–24',   tier: 'tier-moderate', dose: 'Standard dose every 24 hours',   note: 'Risk of crystalline nephropathy' },
+        { label: 'Severe',   range: '< 10',    tier: 'tier-severe',   dose: '50% of normal dose every 24 hours', note: 'Ensure adequate hydration' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: '50% dose after each HD session', note: 'Significantly removed by HD' },
+      ]
+    },
+    fluconazole: {
+      name: 'Fluconazole',
+      drugClass: 'Triazole Antifungal',
+      tiers: [
+        { label: 'Normal',   range: '> 50',    tier: 'tier-normal',   dose: '100–800 mg every 24 hours',      note: 'Indication-dependent dosing' },
+        { label: 'Mild–Moderate', range: '11–50', tier: 'tier-moderate', dose: '50% of normal dose every 24 hours', note: 'No loading dose adjustment' },
+        { label: 'Severe',   range: '≤ 10',    tier: 'tier-severe',   dose: '50% of normal dose every 24 hours', note: 'Monitor closely' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'Full dose after each dialysis',  note: 'HD removes ~50% per session' },
+      ]
+    },
+    nitrofurantoin: {
+      name: 'Nitrofurantoin',
+      drugClass: 'Nitrofuran Antibiotic (UTI)',
+      tiers: [
+        { label: 'Normal',   range: '≥ 45',    tier: 'tier-normal',   dose: '50–100 mg every 6 hours (7 days)', note: 'Macrocrystal or monohydrate form' },
+        { label: 'Moderate', range: '30–44',   tier: 'tier-moderate', dose: 'Use with caution',                note: 'Reduced efficacy; toxicity risk' },
+        { label: 'Severe',   range: '< 30',    tier: 'tier-severe',   dose: 'CONTRAINDICATED',                 note: 'Drug accumulates; pulmonary/hepatic toxicity' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'CONTRAINDICATED',                 note: 'Do not use' },
+      ]
+    },
+    digoxin: {
+      name: 'Digoxin',
+      drugClass: 'Cardiac Glycoside',
+      tiers: [
+        { label: 'Normal',   range: '> 60',    tier: 'tier-normal',   dose: '0.125–0.25 mg every 24 hours',   note: 'Standard; check levels' },
+        { label: 'Mild',     range: '40–60',   tier: 'tier-mild',     dose: '0.125 mg every 24 hours',        note: 'Reduce dose; monitor levels' },
+        { label: 'Moderate', range: '20–39',   tier: 'tier-moderate', dose: '0.125 mg every 36 hours',        note: 'Extend interval; toxicity risk' },
+        { label: 'Severe',   range: '10–19',   tier: 'tier-severe',   dose: '0.0625–0.125 mg every 48 hours', note: 'Narrow therapeutic index; measure levels' },
+        { label: 'ESRD',     range: '< 10',    tier: 'tier-esrd',     dose: '0.0625 mg every 48 hours or less', note: 'Not removed by HD; extreme caution' },
+      ]
+    },
+    atenolol: {
+      name: 'Atenolol',
+      drugClass: 'Beta-1 Selective Blocker',
+      tiers: [
+        { label: 'Normal',   range: '> 35',    tier: 'tier-normal',   dose: '25–100 mg every 24 hours',       note: 'Standard dosing' },
+        { label: 'Moderate', range: '15–35',   tier: 'tier-moderate', dose: 'Max 50 mg every 24 hours',       note: 'Reduce maximum dose' },
+        { label: 'Severe',   range: '< 15',    tier: 'tier-severe',   dose: 'Max 25 mg every 24 hours',       note: 'Or 50 mg every 48 hours' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: '25–50 mg after each HD session', note: 'Significantly removed by HD' },
+      ]
+    },
+    lisinopril: {
+      name: 'Lisinopril',
+      drugClass: 'ACE Inhibitor',
+      tiers: [
+        { label: 'Normal',   range: '> 30',    tier: 'tier-normal',   dose: '5–40 mg every 24 hours',         note: 'Standard; monitor K⁺ and SCr' },
+        { label: 'Moderate', range: '10–30',   tier: 'tier-moderate', dose: 'Start 2.5–5 mg; titrate carefully', note: 'Risk of hyperkalemia; monitor renal function' },
+        { label: 'Severe',   range: '< 10',    tier: 'tier-severe',   dose: 'Start 2.5 mg; use with caution', note: 'High risk; nephrologist guidance recommended' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: '2.5 mg; supplemental dose post-HD', note: 'Removed by some dialysis membranes' },
+      ]
+    },
+    spironolactone: {
+      name: 'Spironolactone',
+      drugClass: 'Potassium-Sparing Diuretic / Aldosterone Antagonist',
+      tiers: [
+        { label: 'Normal',   range: '> 50',    tier: 'tier-normal',   dose: '25–100 mg every 24 hours',       note: 'Standard dosing' },
+        { label: 'Mild',     range: '30–50',   tier: 'tier-mild',     dose: 'Use with caution; monitor K⁺',   note: 'Hyperkalemia risk increases' },
+        { label: 'Moderate', range: '< 30',    tier: 'tier-moderate', dose: 'AVOID',                          note: 'High risk of life-threatening hyperkalemia' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'CONTRAINDICATED',                 note: 'Accumulation of active metabolites' },
+      ]
+    },
+    enoxaparin: {
+      name: 'Enoxaparin',
+      drugClass: 'Low Molecular Weight Heparin (LMWH)',
+      tiers: [
+        { label: 'Normal',   range: '> 30',    tier: 'tier-normal',   dose: '1 mg/kg every 12 h (treatment); 40 mg every 24 h (prophylaxis)', note: 'Anti-Xa monitoring optional' },
+        { label: 'Severe',   range: '< 30',    tier: 'tier-severe',   dose: '1 mg/kg every 24 h (treatment); 20 mg every 24 h (prophylaxis)', note: 'Significant accumulation risk; monitor anti-Xa' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'Consider unfractionated heparin (UFH) instead', note: 'LMWH not reliably removed by dialysis' },
+      ]
+    },
+    metformin: {
+      name: 'Metformin',
+      drugClass: 'Biguanide (Antidiabetic)',
+      tiers: [
+        { label: 'Normal',   range: '≥ 60',    tier: 'tier-normal',   dose: '500–2000 mg/day in divided doses', note: 'Standard; review at each visit' },
+        { label: 'Mild',     range: '45–59',   tier: 'tier-mild',     dose: 'Continue; monitor renal function every 3–6 months', note: 'FDA allows use; MHRA says use with caution' },
+        { label: 'Moderate', range: '30–44',   tier: 'tier-moderate', dose: 'Reduce dose; max ~1000 mg/day',   note: 'Risk of lactic acidosis increases' },
+        { label: 'Severe',   range: '< 30',    tier: 'tier-severe',   dose: 'CONTRAINDICATED',                 note: 'High lactic acidosis risk; stop immediately' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'CONTRAINDICATED',                 note: 'Do not use' },
+      ]
+    },
+    allopurinol: {
+      name: 'Allopurinol',
+      drugClass: 'Xanthine Oxidase Inhibitor (Gout)',
+      tiers: [
+        { label: 'Normal',   range: '> 60',    tier: 'tier-normal',   dose: '100–800 mg every 24 hours',       note: 'Titrate to uric acid target' },
+        { label: 'Mild',     range: '40–60',   tier: 'tier-mild',     dose: 'Max 200 mg every 24 hours',       note: 'Oxypurinol accumulates' },
+        { label: 'Moderate', range: '20–40',   tier: 'tier-moderate', dose: 'Max 100 mg every 24 hours',       note: 'Risk of severe cutaneous reactions (SJS)' },
+        { label: 'Severe',   range: '10–19',   tier: 'tier-severe',   dose: '100 mg every 48 hours',           note: 'Monitor closely; very low doses' },
+        { label: 'ESRD',     range: '< 10',    tier: 'tier-esrd',     dose: '100 mg every 72 hours or longer', note: 'Supplemental dose after HD if needed' },
+      ]
+    },
+    gabapentin: {
+      name: 'Gabapentin',
+      drugClass: 'Alpha-2-Delta Ligand (Anticonvulsant / Neuropathic Pain)',
+      tiers: [
+        { label: 'Normal',   range: '≥ 60',    tier: 'tier-normal',   dose: '300–1200 mg three times daily',   note: 'Standard dosing' },
+        { label: 'Mild',     range: '30–59',   tier: 'tier-mild',     dose: '200–700 mg twice daily',          note: 'Reduce total daily dose' },
+        { label: 'Moderate', range: '15–29',   tier: 'tier-moderate', dose: '200–700 mg once daily',           note: 'Single daily dose' },
+        { label: 'Severe',   range: '< 15',    tier: 'tier-severe',   dose: '100–300 mg once daily',           note: 'Significant CNS toxicity risk' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: '125–350 mg after each HD session',note: 'HD removes ~35%; supplement post-HD' },
+      ]
+    },
+    pregabalin: {
+      name: 'Pregabalin',
+      drugClass: 'Alpha-2-Delta Ligand (Anticonvulsant / Neuropathic Pain)',
+      tiers: [
+        { label: 'Normal',   range: '≥ 60',    tier: 'tier-normal',   dose: '150–600 mg/day in 2–3 divided doses', note: 'Standard dosing' },
+        { label: 'Mild',     range: '30–59',   tier: 'tier-mild',     dose: '75–300 mg/day in 2–3 doses',      note: 'Reduce by 50%' },
+        { label: 'Moderate', range: '15–29',   tier: 'tier-moderate', dose: '25–150 mg/day in 1–2 doses',      note: 'Reduce by 75%' },
+        { label: 'Severe',   range: '< 15',    tier: 'tier-severe',   dose: '25–75 mg once daily',             note: 'Maximum 75 mg/day' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: '25–75 mg once daily + supplement post-HD', note: 'HD removes ~50%' },
+      ]
+    },
+    lithium: {
+      name: 'Lithium',
+      drugClass: 'Mood Stabilizer',
+      tiers: [
+        { label: 'Normal',   range: '> 60',    tier: 'tier-normal',   dose: 'Standard dose; target serum level 0.6–1.2 mEq/L', note: 'Check levels every 3–6 months' },
+        { label: 'Mild',     range: '30–60',   tier: 'tier-mild',     dose: 'Reduce by 25–50%; close level monitoring', note: 'Monitor more frequently' },
+        { label: 'Moderate', range: '10–30',   tier: 'tier-moderate', dose: 'Use with extreme caution; specialist involvement', note: 'High toxicity risk' },
+        { label: 'Severe',   range: '< 10',    tier: 'tier-severe',   dose: 'AVOID — use alternative mood stabilizer', note: 'Accumulation causes severe toxicity' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'Avoid; if essential, dose after HD with level monitoring', note: 'Removed by HD; rebounds post-session' },
+      ]
+    },
+    morphine: {
+      name: 'Morphine',
+      drugClass: 'Opioid Analgesic',
+      tiers: [
+        { label: 'Normal',   range: '> 50',    tier: 'tier-normal',   dose: 'Standard dosing with appropriate titration', note: 'Monitor respiratory function' },
+        { label: 'Mild',     range: '30–50',   tier: 'tier-mild',     dose: 'Reduce dose; extend interval',    note: 'Active metabolite (M6G) accumulates' },
+        { label: 'Moderate', range: '10–29',   tier: 'tier-moderate', dose: 'Use with caution; reduce dose by 50%; consider alternative', note: 'Significant M6G accumulation → sedation, respiratory depression' },
+        { label: 'Severe',   range: '< 10',    tier: 'tier-severe',   dose: 'AVOID — use oxycodone or fentanyl instead', note: 'M6G accumulation causes severe toxicity' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'AVOID',                           note: 'M6G not cleared by HD; life-threatening' },
+      ]
+    },
+    codeine: {
+      name: 'Codeine',
+      drugClass: 'Opioid Analgesic (Prodrug)',
+      tiers: [
+        { label: 'Normal',   range: '> 50',    tier: 'tier-normal',   dose: '15–60 mg every 4–6 hours',        note: 'Converted to morphine via CYP2D6' },
+        { label: 'Mild',     range: '30–50',   tier: 'tier-mild',     dose: 'Reduce dose; use with caution',   note: 'Morphine-6-glucuronide accumulates' },
+        { label: 'Moderate', range: '< 30',    tier: 'tier-moderate', dose: 'AVOID — use alternative analgesic', note: 'High risk of respiratory depression' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'CONTRAINDICATED',                 note: 'Active metabolites accumulate; fatal toxicity reported' },
+      ]
+    },
+    methotrexate: {
+      name: 'Methotrexate',
+      drugClass: 'Antimetabolite / DMARD / Antineoplastic',
+      tiers: [
+        { label: 'Normal',   range: '> 60',    tier: 'tier-normal',   dose: 'Standard dosing per indication (7.5–25 mg/week for RA)', note: 'Monitor CBC, LFTs' },
+        { label: 'Mild',     range: '40–60',   tier: 'tier-mild',     dose: 'Reduce by 25%; monitor closely',  note: 'Increased toxicity risk' },
+        { label: 'Moderate', range: '20–40',   tier: 'tier-moderate', dose: 'Reduce by 50%; use with extreme caution', note: 'Significant toxicity risk; oncologist guidance' },
+        { label: 'Severe',   range: '< 20',    tier: 'tier-severe',   dose: 'AVOID in inflammatory conditions; oncology only with leucovorin rescue', note: 'Severe myelosuppression and mucositis risk' },
+        { label: 'ESRD',     range: 'Dialysis',tier: 'tier-esrd',     dose: 'CONTRAINDICATED (non-oncologic use)', note: 'Not effectively removed by dialysis' },
+      ]
+    }
+  };
+
+  function showDrug() {
+    const key = document.getElementById('drug-select').value;
+    const drug = drugs[key];
+    if (!drug) return;
+
+    document.getElementById('info-name').textContent = drug.name;
+    document.getElementById('info-class').textContent = drug.drugClass;
+
+    const tbody = document.getElementById('dose-rows');
+    tbody.innerHTML = drug.tiers.map(t => `
+      <tr>
+        <td><span class="tier-badge ${t.tier}">${t.label}</span></td>
+        <td style="color:rgba(255,255,255,0.5);font-size:0.8rem;">${t.range}</td>
+        <td>
+          <div class="dose-text">${t.dose}</div>
+          ${t.note ? `<div class="dose-note">${t.note}</div>` : ''}
+        </td>
+      </tr>
+    `).join('');
+
+    document.getElementById('drug-info').style.display = 'block';
+    document.getElementById('disclaimer').style.display = 'block';
+  }
+</script>
+</body>
+</html>
